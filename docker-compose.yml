@@ -1,0 +1,48 @@
+services:
+  app:
+    build: { context: ., dockerfile: Dockerfile }
+    volumes: [".:/var/www/html"]
+    ports: ["8001:8000"]
+    depends_on: [db]
+    restart: always
+    environment:
+      # Endurecimento da portaria: variável de ambiente real vence o .env (dotenv immutable),
+      # então isto vale mesmo na máquina que já tem um .env de desenvolvimento no disco.
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_CONFIG_CACHE: /var/cache/laravel/config.php
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: portaria_local
+      DB_USERNAME: portaria_local
+      DB_PASSWORD: portaria_local
+  scheduler:
+    build: { context: ., dockerfile: Dockerfile }
+    volumes: [".:/var/www/html"]
+    depends_on: [db]
+    restart: always
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_CONFIG_CACHE: /var/cache/laravel/config.php
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: portaria_local
+      DB_USERNAME: portaria_local
+      DB_PASSWORD: portaria_local
+    command: php artisan schedule:work
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: portaria_local
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: portaria_local
+      MYSQL_PASSWORD: portaria_local
+    ports: ["3307:3306"]
+    volumes: ["db_data:/var/lib/mysql"]
+
+volumes:
+  db_data:
